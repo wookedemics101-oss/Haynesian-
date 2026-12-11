@@ -27,13 +27,31 @@ Coordination does not imply review, agreement, or verification. HRC's conclusion
 5. **Calibrated claims:** A single result does not establish predictive skill. Model probabilities and claimed edges remain provisional until evaluated against suitable prospective records and calibration evidence.
 6. **Visible limitations:** Record unavailable evidence and material omissions. A review is not a substitute for missing inputs, and a confidence score must not conceal uncertainty.
 
-## 4. Evidence-transfer status
+## 4. Verification inheritance prohibition
+
+This prohibition applies to HRC-GRIDIRON and to components, applications, research documents, predictive models, and downstream analytical processes that claim or consume verification within the E.D.M.O.N.I.A. and HRC research architecture.
+
+**No component or downstream artifact may inherit a `VERIFIED` designation from another component.** Verification applies only to the specific artifact, version, scope, declared contract, and conditions that were actually examined. A verified upstream component does not, by itself, verify a consumer, an integration, transferred evidence, a model, or an operational deployment.
+
+A downstream artifact may claim verification only when evidence independently establishes that artifact against its own stated criteria. If the claim depends on transferred evidence or an integration, that transfer path must itself be evaluated for provenance, integrity, completeness, transformations, and validation conditions. The claim must identify its scope and evidence; it must not imply broader or transitive certification.
+
+Keep these verification claims distinct and record them separately where applicable:
+
+- **Documentation verification:** the specified document or contract was checked for the stated properties.
+- **Data provenance verification:** the origin and history of identified data were checked.
+- **Evidence-transfer verification:** the specific transfer mechanism and received evidence were checked for the stated provenance, integrity, completeness, and validation requirements.
+- **Mathematical model verification:** the identified model and its declared mathematical properties were checked against explicit criteria.
+- **Operational certification:** the identified deployed system and operating conditions were assessed against explicit operational criteria.
+
+Evidence for one category does not establish another. A status must identify the exact subject, version, criteria, evidence, and conditions; unknown, untested, or out-of-scope conditions must remain visible. This is a governance requirement, not an automated control or proof that any particular component has been verified.
+
+## 5. Evidence-transfer status
 
 The automated evidence-transfer pipeline between HRC-GRIDIRON and DELTA has **NOT VERIFIED** status. Its implementation and independent testing have not been established by this protocol. Do not represent an automated handoff, complete evidence transfer, or successful pipeline test as operational. Any manual exchange should be identified as manual and should preserve provenance and timestamps.
 
 This status is separate from the designation of DELTA as independent intelligence: the designation does not prove that the technical integration exists or works.
 
-## 5. Publication and audience guidance
+## 6. Publication and audience guidance
 
 Treat the technical stack—including HRC-GRIDIRON modules 012, 015, 025, 026, 032, Revision 004, and the Temporal Atlas concept—as behind-the-scenes analytical machinery. Lead public-facing work with the football question, stakes, and evidence, not internal module names.
 
@@ -41,11 +59,11 @@ Adapt the emphasis to the format: a feature can foreground accountability and hi
 
 Before publication, check that the headline promises a football insight, the opening establishes a concrete tension, at least one claim has an inspectable proof point, and the ending gives readers a repeatable reason to return (for example, a pregame receipt followed by a postgame audit).
 
-## 6. Scope and limitations
+## 7. Scope and limitations
 
 This document records governance and editorial practice; it does not validate any particular game, odds feed, external model, injury report, wager, or prediction. Candidate prices and probabilities must be independently sourced and time-stamped for each use. Betting examples are not guarantees, and a stated stake limit does not establish that a wager is suitable for any individual.
 
-## 7. Review record
+## 8. Review record
 
 For each DELTA review, retain or reference:
 
