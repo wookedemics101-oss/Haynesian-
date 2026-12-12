@@ -1,0 +1,225 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=22mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{24,58,92}
+\definecolor{accent}{RGB}{140,45,25}
+\definecolor{subtle}{RGB}{242,245,248}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={From Scoring Efficiency to Cryptographic Epistemology: Auditable Architecture and Independent Verification in HRC-GRIDIRON},
+  pdfauthor={HRC-GRIDIRON Architecture Working Group}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small\textcolor{primary}{HRC-GWI-001 / HRC-GRIDIRON}}
+\rhead{\small\textcolor{primary}{Design \& Verification Monograph (Pre-Production HOLD)}}
+\cfoot{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\newtheorem{invariant}{Invariant}
+\newtheorem{definition}{Definition}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{6pt}\noindent\colorbox{primary!8}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{4pt}\textbf{\color{primary}#1:}\hspace{0.5em}#2\vspace{4pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\title{\textbf{\Large From Scoring Efficiency to Cryptographic Epistemology:\\[4pt]
+Separating Mathematical Validity, Epistemic Validity, and Candidate Admissibility in Auditable Sports Intelligence}}
+\author{HRC-GRIDIRON Architecture \& Verification Working Group\\
+\small System: \texttt{HRC-GWI-001} $\cdot$ Experimental Branch: \texttt{HRC-GWI-001-EXPERIMENTAL-MARS-SEPE}}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Quantitative sports modeling systems routinely conflate three distinct failure modes: mathematical incoherence, unverified or stale evidence, and unauthorized decision promotion. This paper documents the architectural evolution of \texttt{HRC-GRIDIRON} (\texttt{HRC-GWI-001}) from a football scoring-efficiency calculator into an auditable, read-only analytical and compliance-flagging system. Across four strictly separated processing boundaries ($B[-1]$ through $B[2]$), the system integrates historical provenance reconstruction (\texttt{Temporal Atlas}), cross-sportsbook relationship discovery (\texttt{MARS-001}), four-state joint probability evaluation (\texttt{SEPE-001}), and an ecosystem-wide canonical serialization and domain-separated digest standard (\texttt{HRC-CANON-001}). Through an iterative, defect-driven engineering review (\texttt{v0.2} $\rightarrow$ \texttt{v0.2.1}), we formalize the central architectural invariant: $\text{Mathematical Validity} \neq \text{Epistemic Validity} \neq \text{Candidate Admissibility}$, paired with an independent verification trust boundary where producer assertions are never trusted without full cryptographic and mathematical recomputation. All production and wagering authorities remain under a strict pre-production \texttt{HOLD} pending conformance testing.
+\end{abstract}
+
+\section{Introduction: Why Predictive Models Confuse Accuracy with Auditability}
+
+Analytical forecasting systems in dynamic domains such as American football face a persistent epistemological hazard: external markets move, injury reports evolve, and model parameters change, creating a strong temptation to evaluate past predictions against subsequently updated data. Comparing a Tuesday probability estimate against Friday's closing market line---or overwriting an earlier evaluation when a starting quarterback is ruled out---produces an attractive narrative and a fundamentally defective audit trail.
+
+\texttt{HRC-GRIDIRON} (\texttt{HRC-GWI-001}) was initiated to solve a specific domain problem: measuring how efficiently an offense converts yardage and field position into touchdowns and field goals rather than treating raw offensive yardage as a proxy for scoring. However, as the system expanded to incorporate live situational dynamics, adversarial tactical adaptation, and cross-sportsbook market comparisons, telemetry and governance became the primary engineering bottleneck. A system that cannot independently reconstruct what it knew, when it knew it, which market snapshot it used, and why a candidate was deemed admissible is not an intelligence engine; it is a retrospective rationalization machine.
+
+This paper traces the complete architectural progression across four stages: (1) domain modeling of football scoring efficiency and temporal state transitions, (2) boundary separation and subordinate market-relationship extensions, (3) defect-driven hardening of the schema and verification specification, and (4) the establishment of \texttt{HRC-CANON-001} as a shared cryptographic trust contract. Throughout, one governance constraint remains non-negotiable: \texttt{HRC-GRIDIRON} is a read-only analytical system; no probability estimate, historical reconstruction, or market discrepancy constitutes authorization to place a wager.
+
+\section{From Static Averages to Situational and Temporal Reconstruction}
+
+\subsection{Mutually Exclusive Drive Accounting and Scoring Efficiency}
+
+Conventional football statistics aggregate yardage per game and points per game, obscuring how possessions convert into points. The foundational \texttt{HRC-GRIDIRON} performance model decomposes scoring into mutually exclusive drive-level terminal outcomes:
+\begin{equation}
+R_{\mathrm{TD}} + R_{\mathrm{FG}} + R_{\mathrm{NS}} = 1,
+\end{equation}
+where $R_{\mathrm{TD}}$, $R_{\mathrm{FG}}$, and $R_{\mathrm{NS}}$ denote the proportions of offensive drives ending in touchdowns, field goals, and non-scoring outcomes, respectively. Offensive expected points separate base touchdown value from conversion outcomes and non-offensive scores:
+\begin{equation}
+E[P_{\mathrm{off}}] = 6E[\mathrm{TD}] + E[\mathrm{XP}_{\mathrm{made}}] + 2E[\mathrm{2PT}_{\mathrm{made}}] + 3E[\mathrm{FG}_{\mathrm{made}}].
+\end{equation}
+Turnovers are modeled strictly as possession-changing events rather than double-counted as independent scoring events, and game outcome probabilities are derived from full scoring distributions rather than mean score differentials alone (acceptance gates \texttt{HG-01} through \texttt{HG-10}).
+
+\subsection{Empirical Motivation: The Week 14 Tampa Bay--Baltimore Fixture}
+
+Evaluating the December 13, 2026 Tampa Bay Buccaneers at Baltimore Ravens matchup (\texttt{TB\_BAL\_2026\_W14}) exposed why aggregate statistics and unverified heuristics fail in practice. Using season-to-date scoring averages yielded a raw baseline projection of $24.30$ to $21.85$ favoring Tampa Bay, whereas substituting Jacoby Brissett's three-start sample ($25.3$ points/game) shifted Baltimore's projection to $23.45$, narrowing the margin to $0.85$ against a published market line of Baltimore $-2.5$ (total $43.5$).
+
+Similarly, evaluating a compound ``OR'' proposition---either two Baltimore quarterbacks each recording $50+$ passing yards ($A$) or Tampa Bay scoring a defensive touchdown ($B$)---demonstrated the necessity of explicit joint-event accounting:
+\begin{equation}
+P(A \cup B) = P(A) + P(B) - P(A \cap B).
+\end{equation}
+While Tampa Bay's $2/12$ ($16.67\%$) observed defensive-touchdown rate exceeded a $1\%$ binary break-even threshold ($P_{\mathrm{BE}} = s/R = 5/500$), small-sample uncertainty (Wilson interval $4.7\%$--$44.8\%$), conditional quarterback substitution dynamics, and exact sportsbook settlement rules precluded treating raw historical frequencies as actionable forecasts.
+
+\subsection{Dual Responsibilities of the Temporal Atlas}
+
+To prevent static averages from masking situational and provenance changes, the \texttt{Temporal Atlas} (projected from the shared \texttt{E.D.M.O.N.I.A.} temporal-integrity core) operates across two distinct layers:
+\begin{itemize}
+  \item \textbf{Historical Evidence and Lineage (\texttt{HRC-GRIDIRON-TAT-001}):} Preserves immutable checkpoints across three non-substitutable time dimensions $T(e) = (T_o, T_l, T_v)$---observation chronology, logical evaluation checkpoint, and independent verification chronology. Updating an injury report, market snapshot, or model weight creates a new checkpoint rather than overwriting prior state, enabling out-of-sample Brier score calibration ($\mathrm{BS} = \frac{1}{N}\sum_{i=1}^N (p_i - y_i)^2$) and separating evidence-driven revisions from methodology-driven revisions.
+  \item \textbf{Situational State and Pressure Engine (\texttt{HRC-GRIDIRON-TEMPORAL-ATLAS-001}):} Models in-game play sequences as state transitions $S_{t+1} = f(S_t, E_t)$ where $S_t = (Q_t, F_t, D_t, P_t, R_t, C_t)^\top$ tracks clock, field position, down/distance, score differential, personnel, and rolling pressure $P_t^{(k)} = \sum_{i=t-k+1}^t w_i X_i$, governed by strict anti-leakage controls.
+\end{itemize}
+Higher-order extensions---including the Adversarial Tactical Adaptation Model (\texttt{ATAM-001}), \texttt{Vexology Delta} for competing-hypothesis falsification, and \texttt{Haynes Recursion} ($M_{n+1} = \mathcal{U}(M_n, E_n, V_n)$) for non-circular model updates---operate strictly within this temporal discipline.
+
+\section{Four-Boundary Architecture and Subordinate Market Extensions}
+
+\subsection{Processing Boundaries (\texorpdfstring{$B[-1]$ to $B[2]$}{B[-1] to B[2]})}
+
+\texttt{HRC-GRIDIRON} enforces strict separation of authority across four boundaries:
+\begin{enumerate}
+  \item \textbf{$B[-1]$ Evidence Provenance:} Establishes source identity, observation vs.\ receipt timestamps, freshness, record integrity, and epistemic quality $q_{i,t} \in \{\text{KNOWN}, \text{DISPUTED}, \text{UNKNOWN}\}$.
+  \item \textbf{$B[0]$ Market and External Information:} Ingests read-only sportsbook odds, settlement rules, rosters, injuries, and weather. For decimal odds $d_i$, raw implied probability $q_i = 1/d_i$ and overround $V = \sum_i q_i - 1$ are preserved alongside proportional vig-adjusted probabilities $p_i = q_i / \sum_j q_j$.
+  \item \textbf{$B[1]$ Candidate Evaluation:} Enforces candidate admissibility $\operatorname{Admissible}(i,t) \iff a_{i,t}=1 \land m_{i,t}^{\mathrm{eff}}=1 \land q_{i,t}=\text{KNOWN}$ with the mandatory epistemic invariant $q_i \neq \text{KNOWN} \implies m_i^{\mathrm{eff}} = 0$.
+  \item \textbf{$B[2]$ TCRPP Interface:} Presents analytical findings, uncertainty, provenance, and decision history without authority to alter analytical truth.
+\end{enumerate}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  node distance=7mm and 10mm,
+  box/.style={draw=primary, fill=subtle, rounded corners=3pt, text width=3.4cm, align=center, font=\footnotesize, inner sep=5pt},
+  ext/.style={draw=accent, fill=accent!6, rounded corners=3pt, text width=3.4cm, align=center, font=\footnotesize, inner sep=5pt},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=primary}
+]
+  \node[box] (bm1) {\textbf{$B[-1]$ Provenance}\\Source ID, $T_o/T_r$, freshness, epistemic quality};
+  \node[box, right=of bm1] (b0) {\textbf{$B[0]$ Market Adapter}\\Read-only odds, vig norm., settlement rules};
+  \node[ext, below=of b0] (mars) {\textbf{MARS-001}\\Relationship discovery \& settlement compatibility};
+  \node[ext, below=of mars] (sepe) {\textbf{SEPE-001 (Rev 0.2.1)}\\4-state $\mathbf{P}$, Fr\'echet bounds, operators};
+  \node[box, left=of sepe] (b1) {\textbf{$B[1]$ Evaluation}\\Admissibility, Temporal Atlas, Delta, Recursion};
+  \node[box, below=of b1] (ver) {\textbf{Independent Verifier}\\Separate trust boundary; full recomputation};
+  \node[box, right=of ver] (b2) {\textbf{$B[2]$ TCRPP Interface}\\Controlled presentation \& lineage};
+
+  \draw[arr] (bm1) -- (b0);
+  \draw[arr] (b0) -- (mars);
+  \draw[arr] (mars) -- (sepe);
+  \draw[arr] (sepe) -- (b1);
+  \draw[arr] (bm1) -- (b1);
+  \draw[arr] (b1) -- (b2);
+  \draw[arr, dashed, color=accent] (b1) -- (ver);
+  \draw[arr, dashed, color=accent] (ver) -- (b2);
+\end{tikzpicture}
+\caption{Subordinate placement of \texttt{MARS-001}, \texttt{SEPE-001}, and the Independent Verifier within the four-boundary \texttt{HRC-GWI-001} architecture.}
+\end{figure}
+
+\subsection{MARS-001 and SEPE-001 (Rev 0.2.1)}
+
+A central architectural correction established that \texttt{MARS-001} (Market Association and Relationship Scanner) and \texttt{SEPE-001} (Special Event Probability Evaluator) must remain subordinate to $B[1]$ admissibility rather than acting as independent authorities. \texttt{MARS} discovers cross-book relationships and classifies them under typed contracts---distinguishing formal logical relations (\texttt{MUTUALLY\_EXCLUSIVE}, \texttt{LOGICALLY\_EQUIVALENT}, \texttt{A\_IMPLIES\_B}, \texttt{B\_IMPLIES\_A}) backed by event-definition proofs from empirical associations (\texttt{POSITIVE\_DEPENDENCE}, \texttt{NEGATIVE\_DEPENDENCE}, \texttt{INDEPENDENT\_SUPPORTED}) backed by scoped statistical evidence.
+
+\texttt{SEPE} evaluates the complete four-state joint distribution:
+\begin{equation}
+\mathbf{P} = \begin{bmatrix} P_1 \\ P_2 \\ P_3 \\ P_4 \end{bmatrix} = \begin{bmatrix} P(A \cap B) \\ P(A \cap B^c) \\ P(A^c \cap B) \\ P(A^c \cap B^c) \end{bmatrix},
+\end{equation}
+enforcing conservation ($\sum_{i=1}^4 P_i = 1$), marginal reconstruction ($P(A)=P_1+P_2$, $P(B)=P_1+P_3$), and Fr\'echet bounds ($\max(0, P(A)+P(B)-1) \le P_1 \le \min(P(A), P(B))$), from which $\mathrm{OR}$, $\mathrm{AND}$, $\mathrm{XOR}$, and $\mathrm{NOR}$ settlement operators derive uniformly.
+
+\section{The Independent Trust Boundary and Defect-Driven Hardening}
+
+\takeaway{Permanent Architectural Invariant}{$\text{Mathematical Validity} \neq \text{Epistemic Validity} \neq \text{Candidate Admissibility}$, and $\text{Producer Assertion} \neq \text{Verified Fact}$. A distribution can be mathematically coherent yet epistemically disputed, or authentic yet settlement-incompatible.}
+
+Independent engineering review of the initial \texttt{v0.2} schema contracts (\texttt{MarketRelationshipRecord} and \texttt{JointProbabilityRecord}) uncovered seven critical defects (\texttt{DEF-01} through \texttt{DEF-07}), driving the \texttt{v0.2.1} correction and \texttt{VERIFICATION-SPEC-001}:
+
+\begin{table}[!htbp]
+\centering
+\caption{Summary of \texttt{v0.2} Defects and Normative \texttt{v0.2.1} / Verification Resolutions}
+\begin{tabularx}{\linewidth}{lXX}
+\toprule
+\textbf{Defect} & \textbf{Failure Mode in \texttt{v0.2}} & \textbf{Normative Resolution (\texttt{v0.2.1} / Spec)} \\
+\midrule
+\texttt{DEF-01} & \texttt{NaN}/\texttt{Inf} bypasses \texttt{<} and \texttt{>} probability bounds & Mandatory \texttt{math.isfinite} checks on all probabilities and governed $\tau > 0$ \\
+\texttt{DEF-02} & Nested \texttt{dict}/\texttt{list} inside \texttt{MappingProxyType} remains mutable & Recursive \texttt{deep\_freeze} audit rejecting unsupported mutable types \\
+\texttt{DEF-03} & \texttt{record\_sha256} declared but unverified & Canonical serialization + independent SHA-256 recomputation \\
+\texttt{DEF-04} & Inverted timestamps accepted & Enforce $T_{\text{observed}} \le T_{\text{received}} \le T_{\text{evaluated}} \le T_{\text{verified}}$ with clock-uncertainty intervals \\
+\texttt{DEF-05} & Conditionals stored unvalidated; $\tau$-cutoff conflates small with zero & Derived properties separating $P(A)=0$ (undefined) from $0 < P(A) \le \tau$ (unstable) \\
+\texttt{DEF-06} & Admissibility conflated with probability existence & Explicit separation of epistemic quality, math validity, settlement compatibility, and admissibility \\
+\texttt{DEF-07} & Ambiguous \texttt{JOINTLY\_REQUIRED} label & Split into equivalence and directional implication with scoped proof digests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Crucially, \texttt{VERIFICATION-SPEC-001} also distinguishes an empty candidate registry ($\mathcal{C}_t = \varnothing$) from an empty admissible population ($\mathcal{C}_t \neq \varnothing \land \mathcal{A}_t = \varnothing$), and requires the verifier to emit separate \texttt{VerificationExecutionRecord} and \texttt{VerificationFindingRecord} artifacts without mutating producer inputs.
+
+\section{\texttt{HRC-CANON-001}: Canonical Serialization and Digest Standard}
+
+Review of \texttt{VERIFICATION-SPEC-001} revealed that schema-level serialization rules were insufficient: two independent implementations could still diverge on duplicate JSON keys, Unicode normalization, Python's \texttt{bool}/\texttt{int} overlap (\texttt{True == 1}), float overflow/underflow (\texttt{1e9999}, \texttt{1e-9999}), or cross-domain hash reuse. Consequently, \texttt{HRC-CANON-001} was established as an ecosystem-wide prerequisite ($\text{HRC-CANON-001} \prec \text{MARS-SEPE Independent Verification}$).
+
+\texttt{HRC-CANON-001} mandates a strict seven-stage pipeline---\textit{Strict UTF-8/JSON Parse} $\rightarrow$ \textit{Schema \& Type Validation} $\rightarrow$ \textit{Canonicalization} $\rightarrow$ \textit{Domain-Separated Digest Verification} $\rightarrow$ \textit{Genesis/Authority Authentication} $\rightarrow$ \textit{Reference \& Cycle Verification} $\rightarrow$ \textit{Hydration \& Deep Immutability Audit}---with explicit resource-exhaustion limits and zero silent repair. Every record digest binds its case-sensitive registered domain identifier ($D_{\text{record}}$) and canonicalization version ($V_{\text{canon}}$) to the canonical UTF-8 payload ($C_{\text{record}}$) via length-prefixed concatenation:
+\begin{equation}
+M_{\text{record}} = \mathrm{U32BE}(|D_{\text{record}}|) \parallel D_{\text{record}} \parallel \mathrm{U32BE}(|V_{\text{canon}}|) \parallel V_{\text{canon}} \parallel C_{\text{record}}, \qquad H_{\text{record}} = \operatorname{SHA256}(M_{\text{record}}).
+\end{equation}
+A valid hash chain proves internal linkage only; genesis records require independent signature or pinned trust-anchor authentication, and conformance requires byte-for-byte agreement across two independent implementations (\texttt{CANON-19}) over adversarial corpora (\texttt{FIX-01}--\texttt{20}, \texttt{CANON-01}--\texttt{20}).
+
+\section{Current Governance Disposition and Roadmap}
+
+\begin{table}[!htbp]
+\centering
+\caption{Controlled Baseline and Implementation Sequence as of December 11, 2026}
+\begin{tabularx}{\linewidth}{llX}
+\toprule
+\textbf{Artifact / Increment} & \textbf{Status} & \textbf{Governance Constraint} \\
+\midrule
+\texttt{HRC-GWI-001} (\texttt{C1} / \texttt{C1.1}) & Preserved unchanged & Production \texttt{HOLD}; \texttt{W1}--\texttt{W6} blocked; live wagering prohibited \\
+\texttt{VERIFICATION-SPEC-001} & Design accepted w/ amendments & Requires \texttt{HRC-CANON-001} and clock-uncertainty integration \\
+\texttt{HRC-CANON-001} (\texttt{v1.0.0-draft}) & Design baseline accepted & Requires conformance corpus (\texttt{CONFORMANCE-SUITE-001}) \\
+\texttt{EXP-MSE-001}--\texttt{006} & Not implemented / not executed & Sequential gating from schema through hostile integration and review \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The trajectory of \texttt{HRC-GRIDIRON} illustrates a general engineering principle for high-stakes analytical software: predictive sophistication is secondary to evidentiary discipline. By establishing canonical bytes, cryptographic domain separation, temporal chronology, and independent verification before ratifying experimental probability engines, the architecture ensures that the system first proves what it is allowed to believe before calculating what it believes.
+
+\begin{thebibliography}{9}
+\bibitem{brier1950}
+G.~W. Brier, ``Verification of forecasts expressed in terms of probability,'' \emph{Monthly Weather Review}, vol.~78, no.~1, pp.~1--3, 1950.
+
+\bibitem{rfc8785}
+A.~Rundgren, B.~Jordan, and S.~Erdtman, ``JSON Canonicalization Scheme (JCS),'' IETF RFC~8785, June 2020.
+
+\bibitem{hrc_tat}
+HRC-GRIDIRON Architecture Working Group, ``\texttt{HRC-GRIDIRON-TAT-001}: Temporal Atlas Integration Specification,'' Internal Specification, 2026.
+
+\bibitem{hrc_verif}
+HRC-GRIDIRON Architecture Working Group, ``\texttt{HRC-GWI-001-EXPERIMENTAL-MARS-SEPE-VERIFICATION-SPEC-001},'' Design-Phase Specification, Dec.\ 2026.
+
+\bibitem{hrc_canon}
+HRC-GRIDIRON Architecture Working Group, ``\texttt{HRC-CANON-001}: Canonical Serialization and Digest Specification (v1.0.0-draft),'' Ecosystem Standard Draft, Dec.\ 2026.
+\end{thebibliography}
+
+\end{document}
